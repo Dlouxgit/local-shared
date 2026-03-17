@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LAN Share</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>LAN Share</h1>
+        <p class="sub">匿名上传 / 匿名下载（局域网临时使用）</p>
+      </header>
+
+      <section class="card">
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <div class="dropzone-title">拖拽文件到这里上传</div>
+          <div class="dropzone-sub">
+            或 <label class="file-label"><input id="fileInput" type="file" multiple />选择文件</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="refreshBtn" class="btn">刷新列表</button>
+          <input id="searchInput" class="search" placeholder="搜索文件名…" />
+          <span id="status" class="status"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>文件</th>
+                <th class="num">大小</th>
+                <th>时间 (UTC)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="fileTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>提示：上传后会保存在 <code>/uploads</code> 目录下。</span>
+      </footer>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
