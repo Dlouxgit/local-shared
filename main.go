@@ -37,6 +37,10 @@ type uploadResponse struct {
 	Uploaded []listedFile `json:"uploaded"`
 }
 
+type deleteResponse struct {
+	Deleted string `json:"deleted"`
+}
+
 func main() {
 	var cfg config
 	flag.StringVar(&cfg.addr, "addr", ":8080", "listen address, e.g. :8080 or 0.0.0.0:8080")
@@ -81,6 +85,39 @@ func main() {
 			return
 		}
 		writeJSON(w, uploadResponse{Uploaded: uploaded})
+	})
+	mux.HandleFunc("DELETE /api/file/{name}", func(w http.ResponseWriter, r *http.Request) {
+		name, err := validateRequestedFilename(r.PathValue("name"))
+		if err != nil {
+			var statusErr httpStatusError
+			if errors.As(err, &statusErr) {
+				http.Error(w, statusErr.Error(), statusErr.StatusCode)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		fullPath := filepath.Join(uploadDir, name)
+		info, statErr := os.Stat(fullPath)
+		if errors.Is(statErr, os.ErrNotExist) {
+			http.Error(w, "file not found", http.StatusNotFound)
+			return
+		}
+		if statErr != nil {
+			http.Error(w, statErr.Error(), http.StatusInternalServerError)
+			return
+		}
+		if info.IsDir() {
+			http.Error(w, "cannot delete directory", http.StatusBadRequest)
+			return
+		}
+		if err := os.Remove(fullPath); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		writeJSON(w, deleteResponse{Deleted: name})
 	})
 
 	fileServer := http.FileServer(http.Dir(cfg.publicDir))
@@ -273,6 +310,20 @@ func sanitizeFilename(name string) string {
 	}
 	name = truncateUTF8Bytes(name, 255)
 	return name
+}
+
+func validateRequestedFilename(requested string) (string, error) {
+	if requested == "" {
+		return "", httpStatusError{StatusCode: http.StatusBadRequest, Message: "missing file name"}
+	}
+	if strings.Contains(requested, "\x00") {
+		return "", httpStatusError{StatusCode: http.StatusBadRequest, Message: "invalid file name"}
+	}
+	safe := sanitizeFilename(requested)
+	if safe != requested {
+		return "", httpStatusError{StatusCode: http.StatusBadRequest, Message: "invalid file name"}
+	}
+	return requested, nil
 }
 
 func truncateUTF8Bytes(s string, maxBytes int) string {

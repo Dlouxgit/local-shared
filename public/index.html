@@ -26,6 +26,11 @@
           <input id="searchInput" class="search" placeholder="搜索文件名…" />
           <span id="status" class="status"></span>
         </div>
+
+        <div id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+          <div class="progress-line"><div id="progressBar" class="progress-bar"></div></div>
+          <div id="progressText" class="progress-text"></div>
+        </div>
       </section>
 
       <section class="card">
@@ -37,6 +42,7 @@
                 <th class="num">大小</th>
                 <th>时间 (UTC)</th>
                 <th class="num">下载</th>
+                <th class="num"></th>
               </tr>
             </thead>
             <tbody id="fileTbody"></tbody>
@@ -48,6 +54,17 @@
         <span>提示：上传后会保存在 <code>/uploads</code> 目录下。</span>
       </footer>
     </main>
+
+    <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="预览">
+      <div class="modal-backdrop" data-close="1"></div>
+      <div class="modal-panel" role="document">
+        <div class="modal-head">
+          <div id="previewTitle" class="modal-title"></div>
+          <button id="previewClose" class="btn btn-small" type="button">关闭</button>
+        </div>
+        <div id="previewBody" class="modal-body"></div>
+      </div>
+    </div>
 
     <script src="/app.js"></script>
   </body>
