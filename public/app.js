@@ -18,6 +18,7 @@ let cachedFiles = [];
 
 const previewImageExts = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "avif"]);
 const previewVideoExts = new Set(["mp4"]);
+const previewAudioExts = new Set(["mp3"]);
 
 function formatBytes(bytes) {
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -62,11 +63,16 @@ function fileExtension(name) {
 
 function isPreviewable(name) {
   const ext = fileExtension(name);
-  return previewImageExts.has(ext) || previewVideoExts.has(ext);
+  return previewImageExts.has(ext) || previewVideoExts.has(ext) || previewAudioExts.has(ext);
 }
 
 function closePreview() {
   if (els.previewModal.classList.contains("hidden")) return;
+  for (const media of els.previewBody.querySelectorAll("video,audio")) {
+    try {
+      media.pause();
+    } catch {}
+  }
   els.previewModal.classList.add("hidden");
   els.previewBody.textContent = "";
   els.previewTitle.textContent = "";
@@ -89,9 +95,23 @@ function openPreview(name, url) {
     video.controls = true;
     video.playsInline = true;
     video.preload = "metadata";
-    video.src = url;
+    const source = document.createElement("source");
+    source.src = url;
+    if (ext === "mp4") source.type = "video/mp4";
+    video.appendChild(source);
     els.previewBody.appendChild(video);
     video.play().catch(() => {});
+  } else if (previewAudioExts.has(ext)) {
+    const audio = document.createElement("audio");
+    audio.className = "preview-audio";
+    audio.controls = true;
+    audio.preload = "metadata";
+    const source = document.createElement("source");
+    source.src = url;
+    source.type = "audio/mpeg";
+    audio.appendChild(source);
+    els.previewBody.appendChild(audio);
+    audio.play().catch(() => {});
   } else {
     const p = document.createElement("p");
     p.textContent = "该文件类型暂不支持预览。";

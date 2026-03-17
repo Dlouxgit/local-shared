@@ -290,6 +290,11 @@ code {
   background: rgba(0, 0, 0, 0.25);
 }
 
+.preview-audio {
+  display: block;
+  width: 100%;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
