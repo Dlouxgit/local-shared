@@ -71,15 +71,14 @@ function renderList(files) {
     const btn = document.createElement("button");
     btn.className = "btn btn-small";
     btn.type = "button";
-    btn.textContent = "复制链接";
-    btn.addEventListener("click", async () => {
-      const link = new URL(url, window.location.href).toString();
-      try {
-        await navigator.clipboard.writeText(link);
-        setStatus("已复制链接", "ok");
-      } catch {
-        setStatus("复制失败（浏览器权限限制）", "error");
-      }
+    btn.textContent = "下载";
+    btn.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     });
     tdCopy.appendChild(btn);
 
